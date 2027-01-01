@@ -105,35 +105,22 @@ local function face(n,offset,side)
             end
         end
         local noise=math.sin(x*.47+math.sin(y*.26))*2+math.sin(x*23+y*31)*2
+        -- Keep directional light on brass, but shade faction enamel vertically.
+        if outer and side then light=1+.0016*y end
         local l=light*(.7+.3*min(1,abs(s)/12))*(1-.2*math.cos((r-78)*.19))
         if not outer then return 59*l+noise,45*l+noise,31*l+noise end
         local t=side=="Alliance" and 0 or side=="Horde" and 1 or min(1,max(0,.5+x/19))
         return (29+70*t)*l+noise,(55-22*t)*l+noise,(91-64*t)*l+noise
     end
 end
--- Both sides share the seven-action ring across all maps. Emit just the
--- colored enamel and jewel inlays, leaving map-specific brasswork exposed.
-for _,side in ipairs({"Alliance","Horde"}) do
-    local paint=face(4,0,side)
-    draw("Ring"..side,512,function(x,y)
-        local r=sqrt(x*x+y*y)*120
-        local a=math.atan(x,y)
-        local jewel=abs(sector(a,4,.5,r))+abs(r-114)
-        if jewel<=3.6 or (r>=81 and r<=109) then
-            -- Exclude the ends of map-specific studs.
-            if r<83 then
-                for _,spec in ipairs({{4,0},{4,.5},{6,0}}) do
-                    if abs(sector(a,spec[1],spec[2],r))+abs(r-78)<5 then return 0,0,0,0 end
-                end
-            end
-            return paint(x,y)
-        end
-        return 0,0,0,0
-    end)
+-- Bake a complete face so translucent wheels never show a second enamel layer.
+for _,spec in ipairs({{"AB",4,0},{"4",4,.5},{"WSG",6,0}}) do
+    local name,n,offset="Ornate"..spec[1],spec[2],spec[3]
+    draw(name,512,face(n,offset))
+    for _,side in ipairs({"Alliance","Horde"}) do
+        draw(name..side,512,face(n,offset,side))
+    end
 end
-draw("OrnateAB",512,face(4,0))
-draw("Ornate4",512,face(4,.5))
-draw("OrnateWSG",512,face(6,0))
 draw("OrnateCenter",128,function(x,y)
     local r=sqrt(x*x+y*y)
     if r>.99 then return 0,0,0,0 end

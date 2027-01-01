@@ -2,6 +2,7 @@
 
 ## 0.5.1
 
+- Fixed the split tint on translucent Ornate wheels. Each faction now has a complete face for every battleground, with even left-to-right enamel shading.
 - Increased Warsong Gulch idle route and Mid labels by one font size where space permits, and enlarged the FC and EFC action labels.
 - Enlarged and centered idle Warsong Gulch labels. Only routes with active reports use compact text to make room for counts and carriers.
 - Replaced the Lumber Mill saw blade with stacked logs in Engraved Gold and Ornate.

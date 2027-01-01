@@ -710,7 +710,8 @@ for _,key in ipairs({"ab","di","wsg"}) do
             check(w.textures[16].texture:find(logs,1,true),"Lumber Mill artwork for "..theme)
         end
         eq(panel.theme.text,F.themes[theme].name,"theme label")
-        eq(w.textures[1].texture,"Interface\\AddOns\\ForeverBattlegroundAlerts\\Art\\"..F.themes[theme].faces[suffix])
+        local variant=F.themes[theme].factionSuffixes and faction or ""
+        eq(w.textures[1].texture,F.art..F.themes[theme].faces[suffix]..variant)
         if key~="wsg" then
             eq(badge(3),"3","theme preserves reports")
             if theme=="classic" then
@@ -725,19 +726,30 @@ for _,key in ipairs({"ab","di","wsg"}) do
         eq(w.textures[10].color[1],.2,"fourth theme rendered")
     end
 end
--- The ring is a visual layer only. Test both factions, unavailable data
--- and clearing the overlay when switching back to either plain theme.
+-- Each variant must be a complete face, including the center and both halves.
 for _,key in ipairs({"ab","di","wsg"}) do
     for _,side in ipairs({"Alliance","Horde",false}) do
         faction=side or nil
         slash("test "..key)
         panel.themeChoices.ornate.scripts.OnClick()
-        local ring=w.textures[24]
-        eq(ring.show,not not side,"faction ring visibility "..key)
-        if side then eq(ring.texture,F.art.."Ring"..side,"ring artwork "..key) end
+        local suffix=F.maps[key].suffix
+        local name="Ornate"..suffix..(side or "")
+        eq(w.textures[1].texture,F.art..name,"single face "..key)
+        local file=assert(io.open("ForeverBattlegroundAlerts/Art/"..name..".tga","rb"))
+        eq(file:seek("end"),18+512*512*4,"complete TGA")
+        for _,x in ipairs({-95,0,95}) do
+            file:seek("set",18+4*(256*512+math.floor(256+x*512/240)))
+            local b,g,r,a=file:read(4):byte(1,4)
+            eq(a,255,"opaque face pixel")
+            if x~=0 then
+                local blue=side=="Alliance" or (not side and x<0)
+                eq(b>r,blue,"enamel hue "..name)
+            end
+        end
+        file:close()
         for _,id in ipairs({"classic","gold"}) do
             panel.themeChoices[id].scripts.OnClick()
-            check(not ring.show,"no overlay on "..id)
+            eq(w.textures[1].texture,F.art..F.themes[id].faces[suffix],"restore "..id)
         end
     end
 end
