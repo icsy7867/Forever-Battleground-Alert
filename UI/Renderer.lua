@@ -100,12 +100,22 @@ end
 
 -- Fit the longest rendered line, including when the client uses a wider font.
 -- Only measure at layout time, never in the per-frame update.
-local function fitLabel(label,value,size,limit)
+local function fitLabel(label,value,size,limit,height)
     label:SetText(value)
     label:SetFont(STANDARD_TEXT_FONT,size,"OUTLINE")
-    while limit and size>8 and label:GetStringWidth()>limit do
+    while limit and size>8 and (label:GetStringWidth()>limit or (height and label:GetStringHeight()>height)) do
         size=size-1
         label:SetFont(STANDARD_TEXT_FONT,size,"OUTLINE")
+    end
+end
+
+-- A quiet route can use the whole wedge. Pre-position both captions so a
+-- report only toggles visibility, even if it arrives during combat.
+local fullNames={}
+for i=1,MAX_DEST do
+    if i~=5 then
+        fullNames[i]=text(12,0,0)
+        fullNames[i]:Hide()
     end
 end
 
@@ -114,6 +124,7 @@ function F.layout(key)
     local map=F.maps[key]
     local wsg=map.flagMode
     local pattern,suffix=map.geometry,map.suffix
+    for _,label in pairs(fullNames) do label:Hide() end
     theme=F.themes[F.db.theme]
     face:SetTexture(art..theme.faces[suffix])
     local side=theme.factionRings and (wsg and F.faction or F.playerFaction())
@@ -151,7 +162,11 @@ function F.layout(key)
         if i==5 then x,y=0,0 end
         local limit
         if wsg and i~=5 then
-            limit=i<=4 and 31 or 36
+            local side=i<=4
+            limit=side and 30 or 36
+            local full=fullNames[i]
+            fitLabel(full,b[2],12,side and 38 or 37,26)
+            place(full,side and (x>0 and 46 or -46) or 0,(y>0 and 1 or -1)*(side and 24 or 51))
         elseif pattern==4 and i~=5 then
             -- Give the lower captions room at the rim and clear Mid above.
             local upper=y>0
@@ -166,7 +181,7 @@ function F.layout(key)
             icons[i]:SetTexture(F.iconPath(theme,b))
             icons[i]:SetVertexColor(1,1,1,1)
         end
-        fitLabel(names[i],b[2],wsg and (i<=4 and 9 or 10) or theme.labelSize,limit)
+        fitLabel(names[i],b[2],wsg and (i==5 and 12 or 10) or theme.labelSize,limit,wsg and 20)
         names[i]:Show()
         badges[i]:Show()
         badges[i]:SetFont(STANDARD_TEXT_FONT,wsg and (i==5 and 12 or 13) or 15,wsg and "THICKOUTLINE" or "OUTLINE")
@@ -189,9 +204,9 @@ function F.layout(key)
                 -- arrangement pushed FC/EFC over the radial and inner borders.
                 local sx=x>0 and 1 or -1
                 local sy=y>0 and 1 or -1
-                labelX,labelY=sx*44.5,sy*35
-                badgeX,badgeY=sx*49,sy*20
-                flagX,flagY=sx*49,sy*8.5
+                labelX,labelY=sx*44.75,sy*35.5
+                badgeX,badgeY=sx*49,sy*19.5
+                flagX,flagY=sx*49,sy*8
             end
             place(names[i],labelX,labelY)
             place(badges[i],badgeX,badgeY)
@@ -292,9 +307,18 @@ function F.paint(now)
             F.tintObjective(icons[i],theme.palette,visual,S.held==6 and 1 or strength)
         end
         icons[i]:SetAlpha((not S.held or selected or a) and 1 or .55)
-        names[i]:SetAlpha((not S.held or selected or a or carrierHere) and 1 or .55)
+        local caption=names[i]
+        if wsg and fullNames[i] then
+            local quiet=not a and not carrierHere
+            if fullNames[i]:IsShown()~=quiet then
+                caption:SetShown(not quiet)
+                fullNames[i]:SetShown(quiet)
+            end
+            if quiet then caption=fullNames[i] end
+        end
+        caption:SetAlpha((not S.held or selected or a or carrierHere) and 1 or .55)
         local c=colors.text
-        names[i]:SetTextColor(selected and 1 or c[1],selected and 1 or c[2],selected and 1 or c[3])
+        caption:SetTextColor(selected and 1 or c[1],selected and 1 or c[2],selected and 1 or c[3])
     end
     if S.held then
         if silent then note:SetText("Clear all locally")

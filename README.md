@@ -128,6 +128,8 @@ The Mid Flag is in the center. The same left-drag actions work on all five desti
 
 Warsong Gulch is a capture-the-flag battleground. Its wheel uses the same incoming enemy-count actions, but replaces OMW and CLEAR with blue and red flag actions.
 
+Route names fill their wedges while idle. An incoming count or flag carrier report makes just that route name more compact until the report clears or expires. Mid stays centered.
+
 There are seven destinations, oriented relative to your team:
 
 | Left | Center | Right |

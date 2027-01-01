@@ -2,6 +2,7 @@
 
 ## 0.5.1
 
+- Enlarged and centered idle Warsong Gulch labels. Only routes with active reports use compact text to make room for counts and carriers.
 - Replaced the Lumber Mill saw blade with stacked logs in Engraved Gold and Ornate.
 - Fitted Warsong Gulch route labels inside their wedges and placed FC and EFC beside their flags. Moved Darkspear Islands captions away from the borders across all themes.
 - Ornate now colors the outer ring and gems blue for Alliance and red for Horde on all three maps. Unknown faction keeps the split-color fallback.

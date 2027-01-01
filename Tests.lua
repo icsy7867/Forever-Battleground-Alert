@@ -103,8 +103,15 @@ local function newFrame(name)
         -- Approximate common UI font widths; deliberately allow variable-width
         -- FC/EFC labels, so tests catch unsafe fixed-marker offsets.
         local longest=0
-        for line in (self.text or ""):gmatch("[^\n]+") do longest=math.max(longest,#line) end
+        for line in (self.text or ""):gmatch("[^\n]+") do
+            local _,lower=line:gsub("%l","")
+            longest=math.max(longest,#line-lower*.21)
+        end
         return longest*(self.fontSize or 10)*.64
+    end
+    function f:GetStringHeight()
+        local _,breaks=self.text:gsub("\n","")
+        return self.fontSize*(1+breaks)
     end
     function f:SetVertexColor(r,g,b,a) self.color={r,g,b,a} end
     function f:GetName() return self.name end
@@ -490,8 +497,17 @@ local function assertReportLayout()
         local bb=box(blue,blue:GetStringWidth()+2,blue.fontSize+2)
         local name=w.fonts[8+2*i]
         local caption=box(name,name:GetStringWidth()+2,name.fontSize*(i==5 and 1 or 2))
+        if i~=5 then
+            local full=w.fonts[9+4*F.maxDestinations+i-(i>5 and 1 or 0)]
+            eq(full.text,name.text,"same route in both layouts")
+            check(full.fontSize>=11,"larger idle route")
+            inside(box(full,full:GetStringWidth()+2,full:GetStringHeight()+2),i)
+            local quiet=not back.show and not red.show and not blue.show
+            eq(full.show,quiet,"full caption only when quiet")
+            eq(name.show,not quiet,"compact caption only for reports")
+        end
         inside(caption,i)
-        check(separated(caption,count) and separated(caption,rb) and separated(caption,bb),"caption clear of reports")
+        check(separated(caption,count) and separated(caption,rb) and separated(caption,bb),"caption clear of reports "..i)
         inside(count,i);inside(rb,i);inside(bb,i)
         check(separated(rb,bb),"carrier markers separated")
         check(separated(count,rb) and separated(count,bb),"count and carrier rows separated")
@@ -581,6 +597,7 @@ fire("CHAT_MSG_INSTANCE_CHAT","enemy flag carrier going ramp")
 check(marker(6,5).show,"ambiguous route ignored")
 fire("CHAT_MSG_INSTANCE_CHAT","our tunnel clear")
 eq(badge(4),"","incoming clear from teammate")
+assertReportLayout()
 check(marker(6,5).show and marker(7,2).show,"clear doesn't remove unrelated flags")
 local p,c,a=F.parse(F.maps.wsg,"4 inc alliance tunnel","Horde")
 eq(p,3,"faction-specific enemy tunnel");eq(c,"4");eq(a,nil)
