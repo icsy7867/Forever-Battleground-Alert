@@ -6,7 +6,19 @@ Forever Battleground Alerts is a compact, map-oriented radial interface that let
 
 The addon supports Arathi Basin, Battle for the Darkspear Islands, and Warsong Gulch. It automatically appears when you enter one of these battlegrounds and disappears when you leave. It works with any player class and does not require other players to install the addon: live callouts use ordinary instance chat.
 
-## Objective icons
+## Wheel themes
+
+Open `/fba` outside combat and select **Wheel theme** near the bottom of the panel. Try `/fba test ab`, then switch themes to preview the same map with your active reports. The selection is saved account-wide. **Restore defaults** returns to Engraved Gold.
+
+| Theme | Appearance |
+| --- | --- |
+| Classic | The original bronze wheel with full-color game icons and the golden corn at Farm. Indicators and counts show incoming reports. |
+| Engraved Gold (default) | The bronze wheel with transparent gold symbols that change color as you interact. |
+| Ornate | Engraved symbols with a blue and crimson rim, brass dividers, diamond studs and jeweled compass points. The rim colors are decorative. |
+
+All themes share the same targets, gestures, and messages. Warsong Gulch keeps its text destinations and faction flags across themes. Ornate adds the decorated rim and dividers to that layout too.
+
+## Engraved Gold and Ornate icons
 
 Arathi Basin and Darkspear Islands use matching gold symbols with transparent backgrounds. Stables uses a horseshoe, Gold Mine uses crossed picks, Farm uses corn, Lumber Mill uses a saw blade and Blacksmith uses an anvil. Darkspear uses a tower, broken columns, a campfire, an anchor and a flag.
 
@@ -15,7 +27,7 @@ Hovering over an idle location brightens it to parchment. During a drag the targ
 ## Installation
 
 1. Close World of Warcraft: Forever.
-2. For a GitHub source download, rename the extracted folder containing the TOC to `ForeverBattlegroundAlerts` and place it in the client's `Interface/AddOns/` directory.
+2. For the packaged ZIP, extract the included `ForeverBattlegroundAlerts` folder into `Interface/AddOns/`. For a GitHub source download, rename the extracted folder containing the TOC to `ForeverBattlegroundAlerts` and place it in the client's `Interface/AddOns/` directory.
 3. Confirm the following folder structure (avoid double nesting):
 
    ```
@@ -261,6 +273,7 @@ This is an original addon for the Forever client (TOC interfaces 16001 and 16002
 
 - Run `texlua ForeverBattlegroundAlerts/Tests.lua` from the directory containing the addon folder.
 - To regenerate the ten objective icons, run `texlua ForeverBattlegroundAlerts/Art/GenerateIcons.lua` with Inkscape and ImageMagick installed. Players only need the bundled textures.
+- Run `texlua ForeverBattlegroundAlerts/Art/GenerateThemes.lua` to regenerate the Ornate artwork and Classic corn.
 - To regenerate the deterministic wheel artwork, run `texlua ForeverBattlegroundAlerts/Art/GenerateArt.lua` from the same directory.
 - See [AGENTS.md](AGENTS.md), [GLOSSARY.md](GLOSSARY.md), and [CHANGELOG.md](CHANGELOG.md) for maintenance guidance, terminology and release history.
 - Verify private gestures and cancellation, then deliberate Say/Party/Raid tests, live instance chat both outside and during combat, report handling, settings, and show/hide behavior when joining or leaving a battleground. Do not interpret visual completion feedback as server delivery confirmation.

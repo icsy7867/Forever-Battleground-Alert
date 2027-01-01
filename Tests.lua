@@ -625,5 +625,36 @@ slash("off");check(not w.show,"WSG test ends")
 
 -- Settings show/sync without triggering saved-setting changes.
 slash("");check(panel.show,"settings open");eq(F.db.scale,1,"settings sync")
+eq(F.settings({theme="missing"}).theme,"gold","invalid theme fallback")
+eq(F.settings({theme="ornate"}).theme,"ornate","saved theme")
+eq(panel.theme.text,"Engraved Gold","theme default")
+for _,key in ipairs({"ab","di","wsg"}) do
+    slash("test "..key)
+    local suffix=key=="ab" and "AB" or key=="di" and "4" or "WSG"
+    if key~="wsg" then gesture(3,3) end
+    local count=#macros
+    for _,theme in ipairs({"classic","ornate","gold"}) do
+        panel.theme.scripts.OnClick()
+        panel.themeChoices[theme].scripts.OnClick()
+        eq(F.db.theme,theme,"selected theme")
+        eq(panel.theme.text,F.themes[theme],"theme label")
+        eq(w.textures[1].texture,"Interface\\AddOns\\ForeverBattlegroundAlerts\\Art\\"..(theme=="ornate" and "Ornate" or "Wheel")..suffix)
+        if key~="wsg" then
+            eq(badge(3),"3","theme preserves reports")
+            if theme=="classic" then
+                eq(w.textures[14].color[2],1,"classic neutral tint")
+                check(w.textures[14].texture:find(key=="ab" and "FarmCorn" or "Spell_Fire_Fire",1,true))
+            else check(w.textures[14].color[2]<.5,"active report tinted") end
+        else check(not w.textures[14].show,"no WSG objective icons") end
+    end
+    eq(#macros,count,"theme change silent")
+end
+combat=true;fire("PLAYER_REGEN_DISABLED")
+check(not panel.theme.enabled,"theme disabled in combat")
+panel.themeChoices.ornate.scripts.OnClick();eq(F.db.theme,"gold")
+combat=false;fire("PLAYER_REGEN_ENABLED")
+panel.themeChoices.ornate.scripts.OnClick()
+panel.defaults.scripts.OnClick()
+eq(F.db.theme,"gold","default theme restored")
 print=originalPrint
 print("PASS: "..(completed+wsgCombinations).." callout combinations ("..wsgCombinations.." WSG); "..grid.." geometry checks; "..checkCount.." assertions.")

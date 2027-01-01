@@ -117,14 +117,17 @@ local function layoutCarrierPair(i,x,y,maxWidth)
     place(right,x+total/2-rw/2,y)
 end
 
+local configuredTheme
 local function layout(key)
     local wsg=key=="wsg"
     local pattern=wsg and "wsg" or key=="ab" and "ab" or 4
     local suffix=wsg and "WSG" or key=="ab" and "AB" or "4"
-    face:SetTexture(art.."Wheel"..suffix)
+    configuredTheme=F.db.theme
+    local ornate=configuredTheme=="ornate"
+    face:SetTexture(art..(ornate and "Ornate" or "Wheel")..suffix)
     local centerSize=51
     center:SetSize(centerSize,centerSize)
-    center:SetTexture(art.."Center")
+    center:SetTexture(art..(ornate and "OrnateCenter" or "Center"))
     center:Show()
     for a=6,7 do
         local x,y=F.vector(7,a)
@@ -151,7 +154,15 @@ local function layout(key)
         if i==5 then x,y=0,0 end
         place(icons[i],x,y+5)
         icons[i]:SetShown(not wsg)
-        if not wsg then icons[i]:SetTexture(art..b[3]) end
+        if not wsg then
+            local path=art..b[3]
+            if configuredTheme=="classic" then
+                local icon=F.classicIcons[key][i]
+                path=icon=="FarmCorn" and art..icon or "Interface\\Icons\\"..icon
+            end
+            icons[i]:SetTexture(path)
+            icons[i]:SetVertexColor(1,1,1,1)
+        end
         names[i]:SetFont(STANDARD_TEXT_FONT,wsg and 10 or 12,"OUTLINE")
         names[i]:SetText(b[2])
         names[i]:Show()
@@ -340,7 +351,7 @@ local function paint(now)
         badges[i]:SetText(a and a.value or "")
         badges[i]:SetAlpha(wsg and 1 or (held==6 or selected) and 1 or strength or 1)
         countBacks[i]:SetShown(wsg and a~=nil)
-        if not wsg then tintObjective(icons[i],selected,flash,a,strength,hover==i+7) end
+        if not wsg and configuredTheme~="classic" then tintObjective(icons[i],selected,flash,a,strength,hover==i+7) end
         icons[i]:SetAlpha((not held or selected or a) and 1 or .55)
         names[i]:SetAlpha((not held or selected or a or carrierHere) and 1 or .55)
         names[i]:SetTextColor(1,selected and 1 or .9,selected and 1 or .66)
@@ -585,7 +596,7 @@ function F.refresh(force)
     moveTo(db.x,db.y)
     savePosition()
     configuredScale,configuredX,configuredY=db.scale,db.x,db.y
-    if oldKey~=key or oldFaction~=F.faction then layout(key) end
+    if oldKey~=key or oldFaction~=F.faction or configuredTheme~=db.theme then layout(key) end
     local titleText=live and F.maps[key].name or "TEST  /  "..F.maps[key].name.."  /  "..out
     if key=="wsg" then titleText=titleText.."  /  "..(F.faction or "Faction unavailable") end
     title:SetText(titleText)

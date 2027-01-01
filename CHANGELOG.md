@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Added a saved Wheel theme dropdown for Classic, Engraved Gold (default) and Ornate.
+- Restored full-color capture point icons in Classic, including the corn at Farm.
+- Added a jeweled blue and crimson outer ring, brass dividers and corner ornaments for all three battlegrounds in Ornate.
+- Switching themes outside combat preserves active reports, action positions and callouts.
+
 ## 0.4.0
 
 - Added ten matching gold objective symbols with transparent backgrounds for Arathi Basin and Darkspear Islands.

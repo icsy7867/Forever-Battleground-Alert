@@ -1,6 +1,6 @@
 local _,F=...
 local panel=CreateFrame("Frame","ForeverBattlegroundAlertsOptions",UIParent,"BasicFrameTemplateWithInset")
-panel:SetSize(446,633)
+panel:SetSize(446,665)
 panel:SetPoint("LEFT",UIParent,"LEFT",24,0)
 panel:SetClampedToScreen(true)
 panel:SetFrameStrata("DIALOG")
@@ -33,7 +33,7 @@ local function button(x,y,w,s,fn)
 end
 local sliders,checks,mapButtons,outButtons,simButtons={},{},{},{},{}
 local syncing=false
-local status=label(18,-604,"","GameFontHighlightSmall")
+local status=label(18,-636,"","GameFontHighlightSmall")
 local function formatValue(key,value)
     if key=="duration" or key=="wsgDuration" then return math.floor(value+.5).."s" end
     return math.floor(value*100+.5).."%"
@@ -41,6 +41,41 @@ end
 local function enable(control,enabled)
     if enabled then control:Enable() else control:Disable() end
 end
+-- Small self-contained dropdown using the same templates as the settings.
+local themeMenu=CreateFrame("Frame",nil,panel)
+themeMenu:SetSize(240,78)
+themeMenu:SetFrameLevel(panel:GetFrameLevel()+10)
+themeMenu:EnableMouse(true)
+themeMenu:Hide()
+label(18,-575,"Wheel theme")
+panel.theme=button(186,-570,240,"",function()
+    if not InCombatLockdown() then themeMenu:SetShown(not themeMenu:IsShown()) end
+end)
+themeMenu:SetPoint("BOTTOMLEFT",panel.theme,"TOPLEFT",0,1)
+local arrow=panel.theme:CreateTexture(nil,"OVERLAY")
+arrow:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
+arrow:SetSize(20,20)
+arrow:SetPoint("RIGHT",panel.theme,"RIGHT",-4,0)
+local background=themeMenu:CreateTexture(nil,"BACKGROUND")
+background:SetSize(240,78)
+background:SetPoint("CENTER")
+background:SetColorTexture(.055,.045,.035,1)
+panel.themeChoices={}
+for i,id in ipairs({"classic","gold","ornate"}) do
+    local key=id
+    local choice=CreateFrame("Button",nil,themeMenu,"UIPanelButtonTemplate")
+    choice:SetSize(238,25)
+    choice:SetPoint("TOPLEFT",themeMenu,"TOPLEFT",1,-1-(i-1)*25)
+    choice:SetText(F.themes[key])
+    choice:SetScript("OnClick",function()
+        themeMenu:Hide()
+        if InCombatLockdown() or not F.db or F.db.theme==key then return end
+        F.db.theme=key
+        F.refresh(true)
+    end)
+    panel.themeChoices[key]=choice
+end
+panel:SetScript("OnHide",function() themeMenu:Hide() end)
 local function sync()
     if syncing or not F.db then return end
     syncing=true
@@ -63,6 +98,9 @@ local function sync()
         local carrier=key=="enemyfc" or key=="ourfc"
         enable(b,F.test and not F.pending and (not carrier or F.test=="wsg" and F.faction~=nil))
     end
+    themeMenu:Hide()
+    panel.theme:SetText(F.themes[F.db.theme])
+    enable(panel.theme,not combat)
     enable(panel.reset,not combat)
     enable(panel.defaults,not combat)
     if F.pending then
@@ -164,7 +202,7 @@ panel.defaults=button(222,-539,204,"Restore defaults",function()
         F.test,F.output=nil,"LOCAL"
     end)
 end)
-label(18,-573,"Unlock position to move the wheel with right-drag.","GameFontHighlightSmall")
+label(18,-604,"Unlock position to move the wheel with right-drag.","GameFontHighlightSmall")
 panel:SetScript("OnShow",sync)
 
 function F.init()
@@ -194,7 +232,7 @@ SlashCmdList.FOREVERBATTLEGROUNDALERTS=function(line)
     if line=="off" then F.testMode(nil,"LOCAL"); return end
     if line=="status" then
         local map,kind,name,instance,ui=F.context()
-        print("FBA 0.4.0 | instance:",name or "unavailable","type:",kind or "unavailable",
+        print("FBA 0.5.0 | instance:",name or "unavailable","type:",kind or "unavailable",
             "instanceID:",instance or "-", "uiMapID:",ui or "-",
             "detected:",map or "-", "wheel:",F.key or "hidden",
             F.test and F.output or "auto",F.pending and "pending combat end" or "")

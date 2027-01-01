@@ -26,7 +26,13 @@ F.maps = {
 F.maxDestinations = 7
 F.prefix = {LOCAL="", SAY="/s ", PARTY="/p ", RAID="/raid ", INSTANCE_CHAT="/i "}
 
+F.themes={classic="Classic",gold="Engraved Gold",ornate="Ornate"}
+F.classicIcons={
+    ab={"Ability_Mount_RidingHorse","INV_Pick_02","FarmCorn","INV_TradeskillItem_03","Trade_BlackSmithing"},
+    di={"INV_Misc_Key_03","INV_Misc_StoneTablet_01","Spell_Fire_Fire","INV_Misc_Map_01","INV_BannerPVP_01"}
+}
 F.defaults = {
+    theme="gold",
     scale=1, idle=.7, hover=1, drag=1, alertOpacity=1, duration=45, wsgDuration=15,
     fade=true, locked=true, x=290, y=0,
     soundSent=true, soundIncoming=false, soundClear=false,
@@ -47,6 +53,7 @@ function F.settings(saved, legacy)
         if k == "duration" or k == "wsgDuration" then value = math.floor(value + .5) end
         db[k] = value
     end
+    if not F.themes[db.theme] then db.theme=F.defaults.theme end
     return db
 end
 function F.public(v)

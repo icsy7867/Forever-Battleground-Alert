@@ -1,7 +1,7 @@
 ## Interface: 16001, 16002
 ## Title: Forever Battleground Alerts
 ## Notes: Drag-to-send PvP battleground callouts for incoming enemies, movement, all-clear and flag carriers.
-## Version: 0.4.0
+## Version: 0.5.0
 ## SavedVariables: ForeverBattlegroundAlertsDB, ForeverBattleAlertsDB
 Model.lua
 Wheel.lua

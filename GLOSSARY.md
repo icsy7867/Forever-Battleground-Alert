@@ -69,6 +69,7 @@
 | F.defaults / F.ranges / F.settings | Defaults, numeric bounds and SavedVariables migration. |
 | F.vector / F.hit | Integer-vector-derived positions and normalized cursor hit testing. F.hit returns 0 (cancel), 1–7 (action), or 8–12 (AB/DI destination), or 8–14 (WSG destination). |
 | F.click / F.clickPost | Restricted OnClick pre/post snippets. Same geometry as F.hit. Select a preprepared macro on release and clear temporary attributes. |
+| F.themes / F.db.theme | Saved wheel style. Classic uses full-color icons, gold and ornate use tinted silhouettes. |
 | tintObjective | Applies visual state colors to the ten monochrome objective textures. |
 | F.message | Builds one incoming, all-clear, OMW or WSG flag carrier message. |
 | F.playerFaction / F.flagFaction / F.flagName / F.flagAction | Read the player's faction safely, map actions to physical flags and resolve friendly/enemy carrier meaning. |
