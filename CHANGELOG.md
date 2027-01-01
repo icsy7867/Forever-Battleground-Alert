@@ -2,6 +2,7 @@
 
 ## 0.5.1
 
+- Replaced the Lumber Mill saw blade with stacked logs in Engraved Gold and Ornate.
 - Fitted Warsong Gulch route labels inside their wedges and placed FC and EFC beside their flags. Moved Darkspear Islands captions away from the borders across all themes.
 - Ornate now colors the outer ring and gems blue for Alliance and red for Horde on all three maps. Unknown faction keeps the split-color fallback.
 - Consolidated all themes into a shared renderer with inherited artwork, icon palettes and automatically registered theme choices.

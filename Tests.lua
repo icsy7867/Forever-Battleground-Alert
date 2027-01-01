@@ -687,6 +687,10 @@ for _,key in ipairs({"ab","di","wsg"}) do
             end
         end
         eq(F.db.theme,theme,"selected theme")
+        if key=="ab" then
+            local logs=theme=="classic" and "INV_TradeskillItem_03" or "Logs"
+            check(w.textures[16].texture:find(logs,1,true),"Lumber Mill artwork for "..theme)
+        end
         eq(panel.theme.text,F.themes[theme].name,"theme label")
         eq(w.textures[1].texture,"Interface\\AddOns\\ForeverBattlegroundAlerts\\Art\\"..F.themes[theme].faces[suffix])
         if key~="wsg" then

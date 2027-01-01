@@ -10,7 +10,7 @@ Anchor='M29 22A10 10 0 1 1 35 22V26H46V32H35V49Q45 47 50 40L44 38L59 32L58 49L54
 Flag='M10 11A5 5 0 1 1 16 11V58H10Z M20 13C37 4 40 23 59 11L53 26L59 36C41 47 37 29 20 38Z',
 Campfire='M24 43Q7 35 19 17Q20 26 25 25Q22 15 34 3Q33 14 41 20L45 14Q57 36 40 43H36Q43 36 32 25Q33 32 27 35Q24 39 29 43Z',
 Corn='M28 53C4 48 15 29 5 20Q25 26 29 43Q35 24 59 19C47 30 56 48 35 53L35 60H28Z',
-Picks='',Saw=''
+Picks='',Logs=''
 }
 local function path(d,attr)
     return '<path fill-rule="evenodd" d="'..d..'" '..(attr or '')..'/>'
@@ -18,15 +18,13 @@ end
 local temp=os.tmpname()
 for name,d in pairs(shapes) do
     local body=d~="" and path(d) or ""
-    if name=="Saw" then
-        local pts={}
-        for i=0,11 do
-            for _,p in ipairs({{0,22},{.36,29},{.66,24}}) do
-                local a=(i+p[1])*math.pi/6
-                pts[#pts+1]=("%.3f %.3f"):format(32+p[2]*math.cos(a),32+p[2]*math.sin(a))
-            end
+    if name=="Logs" then
+        -- Two exposed bark faces and three cut ends with growth rings.
+        body=path("M18 15L36 5C46 0 56 12 51 21L36 30Q39 17 18 15Z M39 36L55 26Q66 34 57 43L46 50Q49 40 39 36Z")
+        local endGrain="M-10 0A10 10 0 1 0 10 0A10 10 0 1 0 -10 0Z M-6 0A6 6 0 1 0 6 0A6 6 0 1 0 -6 0Z M-3 0A3 3 0 1 0 3 0A3 3 0 1 0 -3 0Z"
+        for _,p in ipairs({{12,47},{35,47},{23.5,27}}) do
+            body=body..path(endGrain,'transform="translate('..p[1]..' '..p[2]..')"')
         end
-        body=path("M"..table.concat(pts,"L").."Z M23 32A9 9 0 1 0 41 32A9 9 0 1 0 23 32Z")
     elseif name=="Campfire" then
         for _,a in ipairs({14,-14}) do body=body..path("M8 48H56V54H8Z",'transform="rotate('..a..' 32 51)"') end
     elseif name=="Picks" then

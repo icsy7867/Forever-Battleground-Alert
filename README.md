@@ -20,7 +20,7 @@ All themes share the same targets, gestures, and messages. Warsong Gulch keeps i
 
 ## Engraved Gold and Ornate icons
 
-Arathi Basin and Darkspear Islands use matching gold symbols with transparent backgrounds. Stables uses a horseshoe, Gold Mine uses crossed picks, Farm uses corn, Lumber Mill uses a saw blade and Blacksmith uses an anvil. Darkspear uses a tower, broken columns, a campfire, an anchor and a flag.
+Arathi Basin and Darkspear Islands use matching gold symbols with transparent backgrounds. Stables uses a horseshoe, Gold Mine uses crossed picks, Farm uses corn, Lumber Mill uses a stack of logs and Blacksmith uses an anvil. Darkspear uses a tower, broken columns, a campfire, an anchor and a flag.
 
 Hovering over an idle location brightens it to parchment. During a drag the target turns bright gold and idle alternatives dim. Incoming reports turn red-orange and gradually return toward gold when fading is enabled. CLEAR flashes green and OMW flashes blue. An existing incoming report returns after the OMW flash. Counts and wedge highlights remain visible independently of the icon color. Warsong Gulch retains its faction colors.
 

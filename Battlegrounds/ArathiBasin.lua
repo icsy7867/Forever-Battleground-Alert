@@ -5,6 +5,6 @@ F:RegisterBattleground("ab",{
     {"Stables","ST","Horseshoe","stable","stab"},
     {"Gold Mine","GM","Picks","mine","mines"},
     {"Farm","Farm","Corn"},
-    {"Lumber Mill","LM","Saw","lumber","mill"},
+    {"Lumber Mill","LM","Logs","lumber","mill"},
     {"Blacksmith","BS","Anvil","smith"}
 })
