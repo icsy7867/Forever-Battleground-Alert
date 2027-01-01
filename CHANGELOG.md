@@ -2,6 +2,7 @@
 
 ## 0.5.1
 
+- Ornate now colors the outer ring and gems blue for Alliance and red for Horde on all three maps. Unknown faction keeps the split-color fallback.
 - Consolidated all themes into a shared renderer with inherited artwork, icon palettes and automatically registered theme choices.
 - Split map definitions, settings, report handling, events and secure input into modules. Kept existing settings, theme IDs, hit areas and artwork.
 - Shared offline texture utilities and expanded the test suite to cover each theme and a test-only extension.

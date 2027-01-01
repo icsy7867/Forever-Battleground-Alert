@@ -24,6 +24,7 @@ Add `Themes/Moonlight.lua` on its own line immediately after `Themes/Ornate.lua`
 - UI/ThemeManager.lua copies nested tables at load time. Override only the properties that differ. Use complete RGB triplets with channels from 0 to 1.
 - Inherit gold or ornate for tinted artwork. The palette keys are normal, hover, selected, incoming, omw, clear and dimmed. UI/VisualState.lua owns priority and interpolation. The colors table controls text and wedge feedback separately.
 - Use icons keyed by the objective's symbol name for full texture paths. For example, `icons = {Corn = F.art.."FarmCorn"}` overrides Farm. Set tint to false for a full-color set. The default iconSize is 26 and labelSize is 12 for capture maps.
+- Optional `factionRings` maps Alliance and Horde to transparent outer-ring texture basenames. The base face remains visible if faction data is unavailable.
 - Faces are indexed by geometry suffix (AB, "4", WSG). Values and center are texture basenames within Art/. Match the existing angular divisions and radii. Decorative graphics never change secure selection.
 - New themes need no renderer or settings edits. Test the panel at the smallest supported UI scale when adding many choices.
 

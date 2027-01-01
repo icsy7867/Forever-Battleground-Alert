@@ -35,6 +35,9 @@ for i=1,7+MAX_DEST do
     end
 end
 local center=texture("BORDER",51)
+local ring=texture("BACKGROUND",SIZE)
+ring:SetDrawLayer("BACKGROUND",1)
+ring:Hide()
 local focusMasks={}
 for i=1,MAX_DEST do
     focusMasks[i]=texture("BORDER",SIZE)
@@ -102,6 +105,10 @@ function F.layout(key)
     local pattern,suffix=map.geometry,map.suffix
     theme=F.themes[F.db.theme]
     face:SetTexture(art..theme.faces[suffix])
+    local side=theme.factionRings and (wsg and F.faction or F.playerFaction())
+    local overlay=side and theme.factionRings[side]
+    if overlay then ring:SetTexture(art..overlay) end
+    ring:SetShown(not not overlay)
     local centerSize=51
     center:SetSize(centerSize,centerSize)
     center:SetTexture(art..theme.center)

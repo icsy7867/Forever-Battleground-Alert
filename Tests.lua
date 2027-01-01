@@ -672,6 +672,22 @@ for _,key in ipairs({"ab","di","wsg"}) do
         eq(w.textures[10].color[1],.2,"fourth theme rendered")
     end
 end
+-- The ring is a visual layer only. Test both factions, unavailable data
+-- and clearing the overlay when switching back to either plain theme.
+for _,key in ipairs({"ab","di","wsg"}) do
+    for _,side in ipairs({"Alliance","Horde",false}) do
+        faction=side or nil
+        slash("test "..key)
+        panel.themeChoices.ornate.scripts.OnClick()
+        local ring=w.textures[24]
+        eq(ring.show,not not side,"faction ring visibility "..key)
+        if side then eq(ring.texture,F.art.."Ring"..side,"ring artwork "..key) end
+        for _,id in ipairs({"classic","gold"}) do
+            panel.themeChoices[id].scripts.OnClick()
+            check(not ring.show,"no overlay on "..id)
+        end
+    end
+end
 panel.themeChoices.gold.scripts.OnClick()
 combat=true;fire("PLAYER_REGEN_DISABLED")
 check(not panel.theme.enabled,"theme disabled in combat")

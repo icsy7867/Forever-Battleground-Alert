@@ -62,7 +62,7 @@ end)
 -- Work in wheel units. The bezels are centered on the existing hit boundaries.
 local function brass(v) return v,v*.74+v*v/2900,v*.39+v*v/1700 end
 local sector=drawing.sector
-local function face(n,offset)
+local function face(n,offset,side)
     return function(x,y)
         x,y=x*120,y*120
         local r,a=sqrt(x*x+y*y),math.atan(x,y)
@@ -77,7 +77,7 @@ local function face(n,offset)
             if jewel>5 then return 34,20,12 end
             if jewel>3.6 then return brass(y%114>57 and 155 or 230) end
             local v=(r>114 and 1 or .57)*(1.3-.12*jewel)
-            if x+y<0 then return 52*v,175*v,255*v else return 255*v,72*v,37*v end
+            if side=="Alliance" or (not side and x+y<0) then return 52*v,175*v,255*v else return 255*v,72*v,37*v end
         end
         if bevel<5 then
             if bevel>4.2 then return 35,18,9 end
@@ -107,9 +107,29 @@ local function face(n,offset)
         local noise=math.sin(x*.47+math.sin(y*.26))*2+math.sin(x*23+y*31)*2
         local l=light*(.7+.3*min(1,abs(s)/12))*(1-.2*math.cos((r-78)*.19))
         if not outer then return 59*l+noise,45*l+noise,31*l+noise end
-        local t=min(1,max(0,.5+x/19))
+        local t=side=="Alliance" and 0 or side=="Horde" and 1 or min(1,max(0,.5+x/19))
         return (29+70*t)*l+noise,(55-22*t)*l+noise,(91-64*t)*l+noise
     end
+end
+-- Both sides share the seven-action ring across all maps. Emit just the
+-- colored enamel and jewel inlays, leaving map-specific brasswork exposed.
+for _,side in ipairs({"Alliance","Horde"}) do
+    local paint=face(4,0,side)
+    draw("Ring"..side,512,function(x,y)
+        local r=sqrt(x*x+y*y)*120
+        local a=math.atan(x,y)
+        local jewel=abs(sector(a,4,.5,r))+abs(r-114)
+        if jewel<=3.6 or (r>=81 and r<=109) then
+            -- Exclude the ends of map-specific studs.
+            if r<83 then
+                for _,spec in ipairs({{4,0},{4,.5},{6,0}}) do
+                    if abs(sector(a,spec[1],spec[2],r))+abs(r-78)<5 then return 0,0,0,0 end
+                end
+            end
+            return paint(x,y)
+        end
+        return 0,0,0,0
+    end)
 end
 draw("OrnateAB",512,face(4,0))
 draw("Ornate4",512,face(4,.5))
