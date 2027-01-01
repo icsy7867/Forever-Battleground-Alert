@@ -102,7 +102,16 @@ local function newFrame(name)
     function f:GetStringWidth()
         -- Approximate common UI font widths; deliberately allow variable-width
         -- FC/EFC labels, so tests catch unsafe fixed-marker offsets.
-        return #(self.text or "")*(self.fontSize or 10)*.64
+        local longest=0
+        for line in (self.text or ""):gmatch("[^\n]+") do
+            local _,lower=line:gsub("%l","")
+            longest=math.max(longest,#line-lower*.21)
+        end
+        return longest*(self.fontSize or 10)*.64
+    end
+    function f:GetStringHeight()
+        local _,breaks=self.text:gsub("\n","")
+        return self.fontSize*(1+breaks)
     end
     function f:SetVertexColor(r,g,b,a) self.color={r,g,b,a} end
     function f:GetName() return self.name end
@@ -142,8 +151,19 @@ function SecureHandlerWrapScript(f,script,header,pre,post)
     f.securePre=loadSnippet(pre,"self,button,down")
     f.securePost=loadSnippet(post,"self,message,button,down")
 end
-for _,s in ipairs({"Model","Wheel","Options"}) do
-    assert(loadfile("ForeverBattlegroundAlerts/"..s..".lua"))("ForeverBattlegroundAlerts",F)
+for path in io.lines("ForeverBattlegroundAlerts/ForeverBattlegroundAlerts.toc") do
+    path=path:gsub("%s+$","")
+    if path:match("%.lua$") then
+        if path=="UI/Options.lua" then
+            F:RegisterTheme("sample",{name="Example",inherits="ornate",palette={normal={.2,.6,.9}}})
+            eq(F.themes.sample.faces.AB,"OrnateAB","grandchild face")
+            eq(F.themes.sample.palette.hover[2],.96,"grandchild palette")
+            eq(F.themes.gold.palette.normal[1],.93,"parent unchanged")
+            check(not pcall(F.RegisterTheme,F,"gold",{name="Duplicate"}))
+            check(not pcall(F.RegisterTheme,F,"bad",{name="Bad",inherits="missing"}))
+        end
+        assert(loadfile("ForeverBattlegroundAlerts/"..path))("ForeverBattlegroundAlerts",F)
+    end
 end
 local w=frames.ForeverBattlegroundAlertsWheel
 local shield=frames[3]
@@ -204,6 +224,8 @@ eq(SLASH_FOREVERBATTLEGROUNDALERTS1,"/fba","existing slash command preserved")
 check(not w.show,"hidden outside BG")
 group=true; raid=true
 local completed=0
+for _,style in ipairs(F.themeOrder) do
+    panel.themeChoices[style].scripts.OnClick()
 for _,key in ipairs({"ab","di"}) do
     for _,out in ipairs({"LOCAL","SAY","PARTY","RAID","INSTANCE_CHAT"}) do
         zone,kind,uiMap,instance="", "none",nil,nil
@@ -241,6 +263,8 @@ for _,key in ipairs({"ab","di"}) do
     end
 end
 
+end
+panel.themeChoices.gold.scripts.OnClick()
 -- Exhaustive comparison across a 101x101 grid, including boundary positions.
 local pre=loadSnippet(F.click,"self,button,down")
 local g={attrs={ready=true},dest=nil}
@@ -436,6 +460,7 @@ eq(F.db.wsgDuration,15,"WSG default duration")
 -- Verify the report rows fit in the actual wedge/center hit areas, with
 -- enough room for the count background and both carrier strings together.
 local function assertReportLayout()
+    eq(w.fonts[18].fontSize,13,"larger Mid label")
     eq(w.fonts[18].anchorX,0,"MID label horizontally centered")
     eq(w.fonts[18].anchorY,0,"MID label vertically centered")
     local function box(f,wid,hei)
@@ -451,18 +476,47 @@ local function assertReportLayout()
     local function separated(a,b)
         return a[3]<=b[1] or b[3]<=a[1] or a[4]<=b[2] or b[4]<=a[2]
     end
+    for a=6,7 do
+        local flag=w.textures[#w.textures-F.maxDestinations-7+a]
+        local word=w.fonts[a+2]
+        local icon=box(flag,flag.width,flag.height)
+        local label=box(word,word:GetStringWidth()+2,word.fontSize+2)
+        check(separated(icon,label),"flag clear of caption")
+        for _,bounds in ipairs({icon,label}) do
+            for _,x in ipairs({bounds[1],bounds[3]}) do
+                for _,y in ipairs({bounds[2],bounds[4]}) do
+                    eq(F.hit(.5+x/240,.5+y/240,true,true),a,"flag action within wedge")
+                end
+            end
+        end
+    end
     for i=1,7 do
         local back=w.textures[#w.textures-F.maxDestinations+i]
         local count=box(back,back.width,back.height)
         local red,blue=marker(6,i),marker(7,i)
         local rb=box(red,red:GetStringWidth()+2,red.fontSize+2)
         local bb=box(blue,blue:GetStringWidth()+2,blue.fontSize+2)
+        local name=w.fonts[8+2*i]
+        local caption=box(name,name:GetStringWidth()+2,name.fontSize*(i==5 and 1 or 2))
+        if i~=5 then
+            local full=w.fonts[9+4*F.maxDestinations+i-(i>5 and 1 or 0)]
+            eq(full.text,name.text,"same route in both layouts")
+            check(full.fontSize>=12,"larger idle route")
+            inside(box(full,full:GetStringWidth()+2,full:GetStringHeight()+2),i)
+            local quiet=not back.show and not red.show and not blue.show
+            eq(full.show,quiet,"full caption only when quiet")
+            eq(name.show,not quiet,"compact caption only for reports")
+        end
+        inside(caption,i)
+        check(separated(caption,count) and separated(caption,rb) and separated(caption,bb),"caption clear of reports "..i)
         inside(count,i);inside(rb,i);inside(bb,i)
         check(separated(rb,bb),"carrier markers separated")
         check(separated(count,rb) and separated(count,bb),"count and carrier rows separated")
     end
 end
 local wsgCombinations=0
+for _,style in ipairs(F.themeOrder) do
+    panel.themeChoices[style].scripts.OnClick()
 for _,side in ipairs({"Alliance","Horde"}) do
     faction=side
     for _,out in ipairs({"LOCAL","SAY","PARTY","RAID","INSTANCE_CHAT"}) do
@@ -526,6 +580,8 @@ for _,side in ipairs({"Alliance","Horde"}) do
         end
     end
 end
+end
+panel.themeChoices.gold.scripts.OnClick()
 -- Reports are independent, short lived, and do not change AB/DI duration.
 zone,kind,uiMap,instance="Warsong Gulch","pvp",1460,nil
 faction="Horde";F.refresh(true)
@@ -542,6 +598,7 @@ fire("CHAT_MSG_INSTANCE_CHAT","enemy flag carrier going ramp")
 check(marker(6,5).show,"ambiguous route ignored")
 fire("CHAT_MSG_INSTANCE_CHAT","our tunnel clear")
 eq(badge(4),"","incoming clear from teammate")
+assertReportLayout()
 check(marker(6,5).show and marker(7,2).show,"clear doesn't remove unrelated flags")
 local p,c,a=F.parse(F.maps.wsg,"4 inc alliance tunnel","Horde")
 eq(p,3,"faction-specific enemy tunnel");eq(c,"4");eq(a,nil)
@@ -625,5 +682,72 @@ slash("off");check(not w.show,"WSG test ends")
 
 -- Settings show/sync without triggering saved-setting changes.
 slash("");check(panel.show,"settings open");eq(F.db.scale,1,"settings sync")
+eq(F.settings({theme="missing"}).theme,"gold","invalid theme fallback")
+eq(F.settings({theme="ornate"}).theme,"ornate","saved theme")
+eq(panel.theme.text,"Engraved Gold","theme default")
+for _,key in ipairs({"ab","di","wsg"}) do
+    slash("test "..key)
+    local suffix=key=="ab" and "AB" or key=="di" and "4" or "WSG"
+    if key~="wsg" then gesture(3,3) end
+    local count=#macros
+    for _,theme in ipairs(F.themeOrder) do
+        panel.theme.scripts.OnClick()
+        panel.themeChoices[theme].scripts.OnClick()
+        for i=1,(key=="di" and 4 or 0) do
+            local f=w.fonts[8+2*i]
+            for _,dx in ipairs({-1,1}) do
+                for _,dy in ipairs({-1,1}) do
+                    local x=f.anchorX+dx*(f:GetStringWidth()/2+1)
+                    local y=f.anchorY+dy*(f.fontSize/2+1)
+                    eq(F.hit(.5+x/240,.5+y/240,true,false),7+i,"caption in wedge")
+                    check(x*x+y*y<74^2,"caption clears rim")
+                end
+            end
+        end
+        eq(F.db.theme,theme,"selected theme")
+        if key=="ab" then
+            local logs=theme=="classic" and "INV_TradeskillItem_03" or "Logs"
+            check(w.textures[16].texture:find(logs,1,true),"Lumber Mill artwork for "..theme)
+        end
+        eq(panel.theme.text,F.themes[theme].name,"theme label")
+        eq(w.textures[1].texture,"Interface\\AddOns\\ForeverBattlegroundAlerts\\Art\\"..F.themes[theme].faces[suffix])
+        if key~="wsg" then
+            eq(badge(3),"3","theme preserves reports")
+            if theme=="classic" then
+                eq(w.textures[14].color[2],1,"classic neutral tint")
+                check(w.textures[14].texture:find(key=="ab" and "FarmCorn" or "Spell_Fire_Fire",1,true))
+            else check(w.textures[14].color[2]<.5,"active report tinted") end
+        else check(not w.textures[14].show,"no WSG objective icons") end
+    end
+    eq(#macros,count,"theme change silent")
+    if key~="wsg" then
+        cursor(0,0);update(.1)
+        eq(w.textures[10].color[1],.2,"fourth theme rendered")
+    end
+end
+-- The ring is a visual layer only. Test both factions, unavailable data
+-- and clearing the overlay when switching back to either plain theme.
+for _,key in ipairs({"ab","di","wsg"}) do
+    for _,side in ipairs({"Alliance","Horde",false}) do
+        faction=side or nil
+        slash("test "..key)
+        panel.themeChoices.ornate.scripts.OnClick()
+        local ring=w.textures[24]
+        eq(ring.show,not not side,"faction ring visibility "..key)
+        if side then eq(ring.texture,F.art.."Ring"..side,"ring artwork "..key) end
+        for _,id in ipairs({"classic","gold"}) do
+            panel.themeChoices[id].scripts.OnClick()
+            check(not ring.show,"no overlay on "..id)
+        end
+    end
+end
+panel.themeChoices.gold.scripts.OnClick()
+combat=true;fire("PLAYER_REGEN_DISABLED")
+check(not panel.theme.enabled,"theme disabled in combat")
+panel.themeChoices.ornate.scripts.OnClick();eq(F.db.theme,"gold")
+combat=false;fire("PLAYER_REGEN_ENABLED")
+panel.themeChoices.ornate.scripts.OnClick()
+panel.defaults.scripts.OnClick()
+eq(F.db.theme,"gold","default theme restored")
 print=originalPrint
 print("PASS: "..(completed+wsgCombinations).." callout combinations ("..wsgCombinations.." WSG); "..grid.." geometry checks; "..checkCount.." assertions.")
