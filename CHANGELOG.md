@@ -2,6 +2,7 @@
 
 ## 0.5.1
 
+- Fitted Warsong Gulch route labels inside their wedges and placed FC and EFC beside their flags. Moved Darkspear Islands captions away from the borders across all themes.
 - Ornate now colors the outer ring and gems blue for Alliance and red for Horde on all three maps. Unknown faction keeps the split-color fallback.
 - Consolidated all themes into a shared renderer with inherited artwork, icon palettes and automatically registered theme choices.
 - Split map definitions, settings, report handling, events and secure input into modules. Kept existing settings, theme IDs, hit areas and artwork.

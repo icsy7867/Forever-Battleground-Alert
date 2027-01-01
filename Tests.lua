@@ -102,7 +102,9 @@ local function newFrame(name)
     function f:GetStringWidth()
         -- Approximate common UI font widths; deliberately allow variable-width
         -- FC/EFC labels, so tests catch unsafe fixed-marker offsets.
-        return #(self.text or "")*(self.fontSize or 10)*.64
+        local longest=0
+        for line in (self.text or ""):gmatch("[^\n]+") do longest=math.max(longest,#line) end
+        return longest*(self.fontSize or 10)*.64
     end
     function f:SetVertexColor(r,g,b,a) self.color={r,g,b,a} end
     function f:GetName() return self.name end
@@ -466,12 +468,30 @@ local function assertReportLayout()
     local function separated(a,b)
         return a[3]<=b[1] or b[3]<=a[1] or a[4]<=b[2] or b[4]<=a[2]
     end
+    for a=6,7 do
+        local flag=w.textures[#w.textures-F.maxDestinations-7+a]
+        local word=w.fonts[a+2]
+        local icon=box(flag,flag.width,flag.height)
+        local label=box(word,word:GetStringWidth()+2,word.fontSize+2)
+        check(separated(icon,label),"flag clear of caption")
+        for _,bounds in ipairs({icon,label}) do
+            for _,x in ipairs({bounds[1],bounds[3]}) do
+                for _,y in ipairs({bounds[2],bounds[4]}) do
+                    eq(F.hit(.5+x/240,.5+y/240,true,true),a,"flag action within wedge")
+                end
+            end
+        end
+    end
     for i=1,7 do
         local back=w.textures[#w.textures-F.maxDestinations+i]
         local count=box(back,back.width,back.height)
         local red,blue=marker(6,i),marker(7,i)
         local rb=box(red,red:GetStringWidth()+2,red.fontSize+2)
         local bb=box(blue,blue:GetStringWidth()+2,blue.fontSize+2)
+        local name=w.fonts[8+2*i]
+        local caption=box(name,name:GetStringWidth()+2,name.fontSize*(i==5 and 1 or 2))
+        inside(caption,i)
+        check(separated(caption,count) and separated(caption,rb) and separated(caption,bb),"caption clear of reports")
         inside(count,i);inside(rb,i);inside(bb,i)
         check(separated(rb,bb),"carrier markers separated")
         check(separated(count,rb) and separated(count,bb),"count and carrier rows separated")
@@ -655,6 +675,17 @@ for _,key in ipairs({"ab","di","wsg"}) do
     for _,theme in ipairs(F.themeOrder) do
         panel.theme.scripts.OnClick()
         panel.themeChoices[theme].scripts.OnClick()
+        for i=1,(key=="di" and 4 or 0) do
+            local f=w.fonts[8+2*i]
+            for _,dx in ipairs({-1,1}) do
+                for _,dy in ipairs({-1,1}) do
+                    local x=f.anchorX+dx*(f:GetStringWidth()/2+1)
+                    local y=f.anchorY+dy*(f.fontSize/2+1)
+                    eq(F.hit(.5+x/240,.5+y/240,true,false),7+i,"caption in wedge")
+                    check(x*x+y*y<74^2,"caption clears rim")
+                end
+            end
+        end
         eq(F.db.theme,theme,"selected theme")
         eq(panel.theme.text,F.themes[theme].name,"theme label")
         eq(w.textures[1].texture,"Interface\\AddOns\\ForeverBattlegroundAlerts\\Art\\"..F.themes[theme].faces[suffix])

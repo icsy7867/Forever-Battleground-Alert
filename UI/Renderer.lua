@@ -55,7 +55,7 @@ end
 local flagIcons, flagMarkers, countBacks = {}, {[6]={},[7]={}}, {}
 local flagColors={[6]={1,.46,.35},[7]={.40,.78,1}}
 for a=6,7 do
-    local t=texture("ARTWORK",27)
+    local t=texture("ARTWORK",21)
     t:SetTexture(art.."Flag"..F.flagFaction[a])
     t:Hide()
     flagIcons[a]=t
@@ -98,6 +98,17 @@ local function layoutCarrierPair(i,x,y,maxWidth)
     place(right,x+total/2-rw/2,y)
 end
 
+-- Fit the longest rendered line, including when the client uses a wider font.
+-- Only measure at layout time, never in the per-frame update.
+local function fitLabel(label,value,size,limit)
+    label:SetText(value)
+    label:SetFont(STANDARD_TEXT_FONT,size,"OUTLINE")
+    while limit and size>8 and label:GetStringWidth()>limit do
+        size=size-1
+        label:SetFont(STANDARD_TEXT_FONT,size,"OUTLINE")
+    end
+end
+
 local theme
 function F.layout(key)
     local map=F.maps[key]
@@ -116,9 +127,11 @@ function F.layout(key)
     center:Show()
     for a=6,7 do
         local x,y=F.vector(7,a)
-        place(flagIcons[a],x*97,y*97+7)
+        -- Follow the arc so the flagpole and caption have separate space.
+        local sign=x>0 and 1 or -1
+        place(flagIcons[a],sign*56,-78)
         flagIcons[a]:SetShown(wsg)
-        place(words[a],x*97,y*97+(wsg and -13 or 0))
+        place(words[a],wsg and sign*31 or x*97,wsg and -92 or y*97)
         words[a]:SetFont(STANDARD_TEXT_FONT,wsg and 11 or 13,"OUTLINE")
         words[a]:SetText(wsg and (F.flagName(a,F.faction)=="Enemy flag carrier" and "EFC" or F.faction and "FC" or "?") or F.actions[a])
 
@@ -136,6 +149,16 @@ function F.layout(key)
         local x,y=F.vector(pattern,i)
         x,y=x*50,y*50
         if i==5 then x,y=0,0 end
+        local limit
+        if wsg and i~=5 then
+            limit=i<=4 and 31 or 36
+        elseif pattern==4 and i~=5 then
+            -- Give the lower captions room at the rim and clear Mid above.
+            local upper=y>0
+            x=(x>0 and 1 or -1)*(upper and 39 or 33)
+            y=upper and 37 or -31
+            limit=36
+        end
         place(icons[i],x,y+5)
         icons[i]:SetShown(not wsg)
         if not wsg then
@@ -143,8 +166,7 @@ function F.layout(key)
             icons[i]:SetTexture(F.iconPath(theme,b))
             icons[i]:SetVertexColor(1,1,1,1)
         end
-        names[i]:SetFont(STANDARD_TEXT_FONT,wsg and 10 or theme.labelSize,"OUTLINE")
-        names[i]:SetText(b[2])
+        fitLabel(names[i],b[2],wsg and (i<=4 and 9 or 10) or theme.labelSize,limit)
         names[i]:Show()
         badges[i]:Show()
         badges[i]:SetFont(STANDARD_TEXT_FONT,wsg and (i==5 and 12 or 13) or 15,wsg and "THICKOUTLINE" or "OUTLINE")
@@ -167,8 +189,8 @@ function F.layout(key)
                 -- arrangement pushed FC/EFC over the radial and inner borders.
                 local sx=x>0 and 1 or -1
                 local sy=y>0 and 1 or -1
-                labelX,labelY=sx*43,sy*37
-                badgeX,badgeY=sx*49,sy*20.5
+                labelX,labelY=sx*44.5,sy*35
+                badgeX,badgeY=sx*49,sy*20
                 flagX,flagY=sx*49,sy*8.5
             end
             place(names[i],labelX,labelY)
