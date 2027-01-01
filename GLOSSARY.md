@@ -69,8 +69,12 @@
 | F.defaults / F.ranges / F.settings | Defaults, numeric bounds and SavedVariables migration. |
 | F.vector / F.hit | Integer-vector-derived positions and normalized cursor hit testing. F.hit returns 0 (cancel), 1–7 (action), or 8–12 (AB/DI destination), or 8–14 (WSG destination). |
 | F.click / F.clickPost | Restricted OnClick pre/post snippets. Same geometry as F.hit. Select a preprepared macro on release and clear temporary attributes. |
+| F:RegisterTheme / F.themeOrder | Registers a visual definition, copies parent values and records dropdown order. |
+| F:RegisterBattleground / F.mapOrder | Registers map metadata, objective rows and test button order. |
+| F.state | Transient gesture, movement, notification and report state shared by the runtime modules. |
+| F.iconState / F.tintObjective | Choose a visual state and apply its theme color using the alert age. |
+| F.prepareActions / F.clearSecure | Set up the protected macro choices and clear temporary attributes outside combat. |
 | F.themes / F.db.theme | Saved wheel style. Classic uses full-color icons, gold and ornate use tinted silhouettes. |
-| tintObjective | Applies visual state colors to the ten monochrome objective textures. |
 | F.message | Builds one incoming, all-clear, OMW or WSG flag carrier message. |
 | F.playerFaction / F.flagFaction / F.flagName / F.flagAction | Read the player's faction safely, map actions to physical flags and resolve friendly/enemy carrier meaning. |
 | carriers / setCarrier | Independent recent WSG report per physical flag; newer reports replace the old location. |

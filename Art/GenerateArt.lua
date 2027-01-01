@@ -3,11 +3,11 @@
 local out="ForeverBattlegroundAlerts/Art/"
 local pi=math.pi
 math.randomseed(32481)
-local function byte(v) return math.floor(math.max(0,math.min(255,v))) end
+local drawing=dofile(out.."Drawing.lua")
+local byte=drawing.byte
 local function render(name,n,idx,off,focus,cutout)
     local size=idx and 256 or 512
-    local f=assert(io.open(out..name..".tga","wb"))
-    f:write(string.char(0,0,2,0,0,0,0,0,0,0,0,0,0,size/256,0,size/256,32,8))
+    local f=drawing.open(out,name,size)
     for j=1,size do
         local row={}
         for i=1,size do
@@ -60,8 +60,7 @@ for i=1,7 do render("O"..i,5,i,0) end
 -- Round center artwork/masks for both maps. Keep its corners transparent.
 for _,name in ipairs({"Center","CenterHighlight","CenterFocus"}) do
     local size=64
-    local f=assert(io.open(out..name..".tga","wb"))
-    f:write(string.char(0,0,2,0,0,0,0,0,0,0,0,0,size,0,size,0,32,8))
+    local f=drawing.open(out,name,size)
     for j=1,size do
         local row={}
         for i=1,size do
@@ -98,8 +97,7 @@ end
 -- for players who cannot easily distinguish the two faction colors.
 for _,spec in ipairs({{"FlagHorde",220,62,47},{"FlagAlliance",53,140,240}}) do
     local size=64
-    local f=assert(io.open(out..spec[1]..".tga","wb"))
-    f:write(string.char(0,0,2,0,0,0,0,0,0,0,0,0,size,0,size,0,32,8))
+    local f=drawing.open(out,spec[1],size)
     for j=1,size do
         local row={}
         for i=1,size do
@@ -133,7 +131,7 @@ end
 -- WSG: original-size single center plus six full-width surrounding sectors.
 -- The destination-index mapping is shared with the secure and visual hit tests.
 local model={}
-assert(loadfile("ForeverBattlegroundAlerts/Model.lua"))("ForeverBattlegroundAlerts",model)
+assert(loadfile("ForeverBattlegroundAlerts/Core/Geometry.lua"))("ForeverBattlegroundAlerts",model)
 render("WheelWSG",6,nil,0)
 for sector,dest in ipairs(model.wsgSectorDest) do
     render("IWSG"..dest,6,sector,0,false,.21)

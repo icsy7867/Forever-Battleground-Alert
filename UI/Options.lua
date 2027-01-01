@@ -1,4 +1,5 @@
-local _,F=...
+local _, F = ...
+
 local panel=CreateFrame("Frame","ForeverBattlegroundAlertsOptions",UIParent,"BasicFrameTemplateWithInset")
 panel:SetSize(446,665)
 panel:SetPoint("LEFT",UIParent,"LEFT",24,0)
@@ -43,7 +44,7 @@ local function enable(control,enabled)
 end
 -- Small self-contained dropdown using the same templates as the settings.
 local themeMenu=CreateFrame("Frame",nil,panel)
-themeMenu:SetSize(240,78)
+themeMenu:SetSize(240,3+25*#F.themeOrder)
 themeMenu:SetFrameLevel(panel:GetFrameLevel()+10)
 themeMenu:EnableMouse(true)
 themeMenu:Hide()
@@ -57,16 +58,16 @@ arrow:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
 arrow:SetSize(20,20)
 arrow:SetPoint("RIGHT",panel.theme,"RIGHT",-4,0)
 local background=themeMenu:CreateTexture(nil,"BACKGROUND")
-background:SetSize(240,78)
+background:SetSize(240,3+25*#F.themeOrder)
 background:SetPoint("CENTER")
 background:SetColorTexture(.055,.045,.035,1)
 panel.themeChoices={}
-for i,id in ipairs({"classic","gold","ornate"}) do
+for i,id in ipairs(F.themeOrder) do
     local key=id
     local choice=CreateFrame("Button",nil,themeMenu,"UIPanelButtonTemplate")
     choice:SetSize(238,25)
     choice:SetPoint("TOPLEFT",themeMenu,"TOPLEFT",1,-1-(i-1)*25)
-    choice:SetText(F.themes[key])
+    choice:SetText(F.themes[key].name)
     choice:SetScript("OnClick",function()
         themeMenu:Hide()
         if InCombatLockdown() or not F.db or F.db.theme==key then return end
@@ -96,10 +97,10 @@ local function sync()
     end
     for key,b in pairs(simButtons) do
         local carrier=key=="enemyfc" or key=="ourfc"
-        enable(b,F.test and not F.pending and (not carrier or F.test=="wsg" and F.faction~=nil))
+        enable(b,F.test and not F.pending and (not carrier or F.maps[F.test].flagMode and F.faction~=nil))
     end
     themeMenu:Hide()
-    panel.theme:SetText(F.themes[F.db.theme])
+    panel.theme:SetText(F.themes[F.db.theme].name)
     enable(panel.theme,not combat)
     enable(panel.reset,not combat)
     enable(panel.defaults,not combat)
@@ -171,9 +172,15 @@ checkbox(16,-297,"soundClear","All-clear report")
 checkbox(224,-297,"soundCancel","Cancelled gesture")
 checkbox(16,-321,"soundSilent","Silent reset")
 label(18,-352,"Test map")
-mapButtons.ab=button(18,-371,96,"Arathi Basin",function() F.testMode("ab",F.output or "LOCAL") end)
-mapButtons.di=button(118,-371,122,"Darkspear Islands",function() F.testMode("di",F.output or "LOCAL") end)
-mapButtons.wsg=button(244,-371,104,"Warsong Gulch",function() F.testMode("wsg",F.output or "LOCAL") end)
+local mapX=18
+for _,key in ipairs(F.mapOrder) do
+    local id=key
+    local map=F.maps[id]
+    mapButtons[id]=button(mapX,-371,map.buttonWidth,map.name,function()
+        F.testMode(id,F.output or "LOCAL")
+    end)
+    mapX=mapX+map.buttonWidth+4
+end
 mapButtons.off=button(352,-371,74,"Auto / Off",function() F.testMode(nil,"LOCAL") end)
 label(18,-401,"Test output")
 for i,c in ipairs({"LOCAL","SAY","PARTY","RAID"}) do
@@ -232,7 +239,7 @@ SlashCmdList.FOREVERBATTLEGROUNDALERTS=function(line)
     if line=="off" then F.testMode(nil,"LOCAL"); return end
     if line=="status" then
         local map,kind,name,instance,ui=F.context()
-        print("FBA 0.5.0 | instance:",name or "unavailable","type:",kind or "unavailable",
+        print("FBA 0.5.1 | instance:",name or "unavailable","type:",kind or "unavailable",
             "instanceID:",instance or "-", "uiMapID:",ui or "-",
             "detected:",map or "-", "wheel:",F.key or "hidden",
             F.test and F.output or "auto",F.pending and "pending combat end" or "")

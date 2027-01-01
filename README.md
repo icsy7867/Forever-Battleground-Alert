@@ -35,9 +35,10 @@ Hovering over an idle location brightens it to parchment. During a drag the targ
      AddOns/
        ForeverBattlegroundAlerts/
          ForeverBattlegroundAlerts.toc
-         Model.lua
-         Wheel.lua
-         Options.lua
+         Core/
+         Battlegrounds/
+         Themes/
+         UI/
          Art/
          README.md
    ```
@@ -268,6 +269,8 @@ Any supported map test accepts optional `local`, `say`, `party` or `raid` output
 For error reports, enable Lua errors with `/console scriptErrors 1`, run `/reload`, and capture the first error plus the output of `/fba status`. Include the client build, combat state, starting action, and destination.
 
 ## Developer notes and verification
+
+See [DEVELOPMENT.md](DEVELOPMENT.md) for the module layout and a working theme example. Version 0.5.1 retains the same saved settings and theme IDs. When updating, replace the addon folder so the obsolete root-level Lua files are removed. Leave the account SavedVariables file in place.
 
 This is an original addon for the Forever client (TOC interfaces 16001 and 16002). Actual chat delivery and secure-click behavior depend on the client and server. The offline test harness checks logic but cannot replace in-game validation.
 

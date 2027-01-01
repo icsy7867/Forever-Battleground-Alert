@@ -11,14 +11,26 @@ The TOC targets Forever interfaces 16001 and 16002. Check the current Forever cl
 | File | Responsibility |
 | --- | --- |
 | ForeverBattlegroundAlerts.toc | Metadata, SavedVariables, runtime load order |
-| Model.lua | Map data, defaults, parsing, shared cursor geometry, secure snippets, detection and channel validation |
-| Wheel.lua | Protected click surface, rendering, alert state, input lifecycle, movement, visibility, sound, simulation and event handling |
-| Options.lua | Sliders, toggles, test controls, settings registration and slash commands |
+| Core/ | Initialization, settings, shared geometry, secure actions, reports, callouts and events |
+| Battlegrounds/ | One registration per map with objective names, aliases, IDs and geometry |
+| Themes/ | Data-only visual definitions, with parent themes loaded before their children |
+| UI/ThemeManager.lua and UI/VisualState.lua | Theme registration, inheritance and visual state selection |
+| UI/Surface.lua, UI/Wheel.lua and UI/Renderer.lua | Secure surface, input lifecycle and shared rendering |
+| UI/Options.lua | Settings, test controls and slash commands |
+| DEVELOPMENT.md | Extension guide and release checks |
 | Art/ | Original wheel textures, focus overlays and offline generator |
 | Tests.lua | Offline Lua harness (excluded from TOC) |
 | README.md | Installation, operation and in-client test checklist |
 | GLOSSARY.md | Game terms, project state and API/function reference |
 | CHANGELOG.md | User-facing version history |
+
+## Extension rules
+
+- Keep gameplay and secure actions shared. Never copy a handler into a theme or branch on theme IDs in the renderer.
+- Inherit shared artwork and palette values. Register themes in TOC order before the options panel is built.
+- Keep map IDs, names and objective aliases in Battlegrounds/. Keep visual-only changes independent of hit geometry.
+- Preserve existing saved IDs. Run regression tests across every registered theme, including the offline-only extension example.
+- Keep the changelog, glossary and developer guide current when changing extension points.
 
 ## Secure execution and combat
 
@@ -45,6 +57,6 @@ The TOC targets Forever interfaces 16001 and 16002. Check the current Forever cl
 - Add regression cases for bugs, including boundary coordinates, parsing variants, group changes, missed releases, combat transitions and SavedVariables migration.
 - Regenerate deterministic assets with texlua ForeverBattlegroundAlerts/Art/GenerateArt.lua only when modifying artwork. Use texlua ForeverBattlegroundAlerts/Art/GenerateIcons.lua for the objective symbols (Inkscape and ImageMagick). Use texlua ForeverBattlegroundAlerts/Art/GenerateThemes.lua for the Classic corn and Ornate wheels. Keep theme changes outside combat and preserve hit geometry. Do not include developer scripts in the TOC.
 - The /fba command is retained. The new SavedVariables table is ForeverBattlegroundAlertsDB; ForeverBattleAlertsDB is declared only to import a manually copied legacy settings file and is cleared after initialization. Do not remove compatibility without documenting the upgrade path.
-- Keep README.md and GLOSSARY.md current. Update CHANGELOG.md and the TOC version for releases. Keep the /fba status version in Options.lua synchronized.
+- Keep README.md and GLOSSARY.md current. Update CHANGELOG.md and the TOC version for releases. Keep the /fba status version in UI/Options.lua synchronized.
 - Release the ZIP with one top-level ForeverBattlegroundAlerts/ directory. Ensure the TOC, runtime Lua and all referenced textures are present.
 - Validate secure gesture and chat delivery in the Forever client both outside and during combat before claiming full compatibility. See README.md.

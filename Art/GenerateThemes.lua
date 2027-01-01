@@ -1,11 +1,10 @@
 -- Offline only. Run texlua ForeverBattlegroundAlerts/Art/GenerateThemes.lua
 local dir="ForeverBattlegroundAlerts/Art/"
 local abs,min,max,sqrt,pi=math.abs,math.min,math.max,math.sqrt,math.pi
-local function byte(n) return max(0,min(255,math.floor(n))) end
+local drawing=dofile(dir.."Drawing.lua")
+local byte=drawing.byte
 local function draw(name,size,pixel)
-    local f=assert(io.open(dir..name..".tga","wb"))
-    local lo,hi=size%256,math.floor(size/256)
-    f:write(string.char(0,0,2,0,0,0,0,0,0,0,0,0,lo,hi,lo,hi,32,8))
+    local f=drawing.open(dir,name,size)
     for j=1,size do
         local row={}
         for i=1,size do
@@ -62,9 +61,7 @@ draw("FarmCorn",64,function(x,y)
 end)
 -- Work in wheel units. The bezels are centered on the existing hit boundaries.
 local function brass(v) return v,v*.74+v*v/2900,v*.39+v*v/1700 end
-local function sector(a,n,offset,r)
-    return ((a*n/(2*pi)-offset)%1-.5)*2*pi*r/n
-end
+local sector=drawing.sector
 local function face(n,offset)
     return function(x,y)
         x,y=x*120,y*120

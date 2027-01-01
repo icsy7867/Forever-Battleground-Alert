@@ -142,8 +142,19 @@ function SecureHandlerWrapScript(f,script,header,pre,post)
     f.securePre=loadSnippet(pre,"self,button,down")
     f.securePost=loadSnippet(post,"self,message,button,down")
 end
-for _,s in ipairs({"Model","Wheel","Options"}) do
-    assert(loadfile("ForeverBattlegroundAlerts/"..s..".lua"))("ForeverBattlegroundAlerts",F)
+for path in io.lines("ForeverBattlegroundAlerts/ForeverBattlegroundAlerts.toc") do
+    path=path:gsub("%s+$","")
+    if path:match("%.lua$") then
+        if path=="UI/Options.lua" then
+            F:RegisterTheme("sample",{name="Example",inherits="ornate",palette={normal={.2,.6,.9}}})
+            eq(F.themes.sample.faces.AB,"OrnateAB","grandchild face")
+            eq(F.themes.sample.palette.hover[2],.96,"grandchild palette")
+            eq(F.themes.gold.palette.normal[1],.93,"parent unchanged")
+            check(not pcall(F.RegisterTheme,F,"gold",{name="Duplicate"}))
+            check(not pcall(F.RegisterTheme,F,"bad",{name="Bad",inherits="missing"}))
+        end
+        assert(loadfile("ForeverBattlegroundAlerts/"..path))("ForeverBattlegroundAlerts",F)
+    end
 end
 local w=frames.ForeverBattlegroundAlertsWheel
 local shield=frames[3]
@@ -204,6 +215,8 @@ eq(SLASH_FOREVERBATTLEGROUNDALERTS1,"/fba","existing slash command preserved")
 check(not w.show,"hidden outside BG")
 group=true; raid=true
 local completed=0
+for _,style in ipairs(F.themeOrder) do
+    panel.themeChoices[style].scripts.OnClick()
 for _,key in ipairs({"ab","di"}) do
     for _,out in ipairs({"LOCAL","SAY","PARTY","RAID","INSTANCE_CHAT"}) do
         zone,kind,uiMap,instance="", "none",nil,nil
@@ -241,6 +254,8 @@ for _,key in ipairs({"ab","di"}) do
     end
 end
 
+end
+panel.themeChoices.gold.scripts.OnClick()
 -- Exhaustive comparison across a 101x101 grid, including boundary positions.
 local pre=loadSnippet(F.click,"self,button,down")
 local g={attrs={ready=true},dest=nil}
@@ -463,6 +478,8 @@ local function assertReportLayout()
     end
 end
 local wsgCombinations=0
+for _,style in ipairs(F.themeOrder) do
+    panel.themeChoices[style].scripts.OnClick()
 for _,side in ipairs({"Alliance","Horde"}) do
     faction=side
     for _,out in ipairs({"LOCAL","SAY","PARTY","RAID","INSTANCE_CHAT"}) do
@@ -526,6 +543,8 @@ for _,side in ipairs({"Alliance","Horde"}) do
         end
     end
 end
+end
+panel.themeChoices.gold.scripts.OnClick()
 -- Reports are independent, short lived, and do not change AB/DI duration.
 zone,kind,uiMap,instance="Warsong Gulch","pvp",1460,nil
 faction="Horde";F.refresh(true)
@@ -633,12 +652,12 @@ for _,key in ipairs({"ab","di","wsg"}) do
     local suffix=key=="ab" and "AB" or key=="di" and "4" or "WSG"
     if key~="wsg" then gesture(3,3) end
     local count=#macros
-    for _,theme in ipairs({"classic","ornate","gold"}) do
+    for _,theme in ipairs(F.themeOrder) do
         panel.theme.scripts.OnClick()
         panel.themeChoices[theme].scripts.OnClick()
         eq(F.db.theme,theme,"selected theme")
-        eq(panel.theme.text,F.themes[theme],"theme label")
-        eq(w.textures[1].texture,"Interface\\AddOns\\ForeverBattlegroundAlerts\\Art\\"..(theme=="ornate" and "Ornate" or "Wheel")..suffix)
+        eq(panel.theme.text,F.themes[theme].name,"theme label")
+        eq(w.textures[1].texture,"Interface\\AddOns\\ForeverBattlegroundAlerts\\Art\\"..F.themes[theme].faces[suffix])
         if key~="wsg" then
             eq(badge(3),"3","theme preserves reports")
             if theme=="classic" then
@@ -648,7 +667,12 @@ for _,key in ipairs({"ab","di","wsg"}) do
         else check(not w.textures[14].show,"no WSG objective icons") end
     end
     eq(#macros,count,"theme change silent")
+    if key~="wsg" then
+        cursor(0,0);update(.1)
+        eq(w.textures[10].color[1],.2,"fourth theme rendered")
+    end
 end
+panel.themeChoices.gold.scripts.OnClick()
 combat=true;fire("PLAYER_REGEN_DISABLED")
 check(not panel.theme.enabled,"theme disabled in combat")
 panel.themeChoices.ornate.scripts.OnClick();eq(F.db.theme,"gold")

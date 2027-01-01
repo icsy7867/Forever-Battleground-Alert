@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+- Consolidated all themes into a shared renderer with inherited artwork, icon palettes and automatically registered theme choices.
+- Split map definitions, settings, report handling, events and secure input into modules. Kept existing settings, theme IDs, hit areas and artwork.
+- Shared offline texture utilities and expanded the test suite to cover each theme and a test-only extension.
+
 ## 0.5.0
 
 - Added a saved Wheel theme dropdown for Classic, Engraved Gold (default) and Ornate.
