@@ -25,6 +25,7 @@ Add `Themes/Moonlight.lua` on its own line immediately after `Themes/Ornate.lua`
 - Inherit gold or ornate for tinted artwork. The palette keys are normal, hover, selected, incoming, omw, clear and dimmed. UI/VisualState.lua owns priority and interpolation. The colors table controls text and wedge feedback separately.
 - Use icons keyed by the objective's symbol name for full texture paths. For example, `icons = {Corn = F.art.."FarmCorn"}` overrides Farm. Set tint to false for a full-color set. The default iconSize is 26 and labelSize is 12 for capture maps.
 - Optional `factionSuffixes` maps Alliance and Horde to suffixes appended to each face basename. Supply complete textures for each map and faction. The unsuffixed face is the fallback.
+- Set `factionSuffixes=false` on a child theme with fixed face names to disable inherited faction selection. See the two fixed variants in Themes/Ornate.lua.
 - Faces are indexed by geometry suffix (AB, "4", WSG). Values and center are texture basenames within Art/. Match the existing angular divisions and radii. Decorative graphics never change secure selection.
 - New themes need no renderer or settings edits. Test the panel at the smallest supported UI scale when adding many choices.
 
@@ -36,6 +37,6 @@ An existing mode can reuse its geometry, masks and face suffix. A new sector lay
 
 ## Test and release
 
-From the directory containing ForeverBattlegroundAlerts, run `texlua ForeverBattlegroundAlerts/Tests.lua`. The harness reads the TOC and injects a fourth theme before options load. It is absent in-game. Verify the regular three choices, preserved settings, previews, active reports, cancellation and combat transitions in the Forever client before release.
+From the directory containing ForeverBattlegroundAlerts, run `texlua ForeverBattlegroundAlerts/Tests.lua`. The harness reads the TOC and injects an extra test theme before options load. It is absent in-game. Verify the five built-in choices, preserved settings, previews, active reports, cancellation and combat transitions in the Forever client before release.
 
 Art/Drawing.lua supplies offline TGA utilities. See README.md for generator commands. Keep generators and tests out of the TOC. Package the addon directory with its module subfolders, textures and TOC, excluding .git.

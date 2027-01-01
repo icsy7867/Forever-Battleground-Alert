@@ -723,7 +723,7 @@ for _,key in ipairs({"ab","di","wsg"}) do
     eq(#macros,count,"theme change silent")
     if key~="wsg" then
         cursor(0,0);update(.1)
-        eq(w.textures[10].color[1],.2,"fourth theme rendered")
+        eq(w.textures[10].color[1],.2,"test theme rendered")
     end
 end
 -- Each variant must be a complete face, including the center and both halves.
@@ -747,6 +747,13 @@ for _,key in ipairs({"ab","di","wsg"}) do
             end
         end
         file:close()
+        for _,color in ipairs({"Horde","Alliance"}) do
+            local id="ornate"..color
+            panel.themeChoices[id].scripts.OnClick()
+            eq(panel.theme.text,color.." Ornate","fixed theme menu label")
+            eq(F.settings({theme=id}).theme,id,"fixed theme persists")
+            eq(w.textures[1].texture,F.art.."Ornate"..suffix..color,"fixed face "..key)
+        end
         for _,id in ipairs({"classic","gold"}) do
             panel.themeChoices[id].scripts.OnClick()
             eq(w.textures[1].texture,F.art..F.themes[id].faces[suffix],"restore "..id)

@@ -74,7 +74,7 @@
 | F.state | Transient gesture, movement, notification and report state shared by the runtime modules. |
 | F.iconState / F.tintObjective | Choose a visual state and apply its theme color using the alert age. |
 | F.prepareActions / F.clearSecure | Set up the protected macro choices and clear temporary attributes outside combat. |
-| F.themes / F.db.theme | Saved wheel style. Classic uses full-color icons, gold and ornate use tinted silhouettes. |
+| F.themes / F.db.theme | Saved wheel style. Classic uses full-color icons, Engraved Gold and the three Ornate options use tinted silhouettes. Fixed red and blue styles affect artwork only. |
 | F.message | Builds one incoming, all-clear, OMW or WSG flag carrier message. |
 | F.playerFaction / F.flagFaction / F.flagName / F.flagAction | Read the player's faction safely, map actions to physical flags and resolve friendly/enemy carrier meaning. |
 | carriers / setCarrier | Independent recent WSG report per physical flag; newer reports replace the old location. |

@@ -14,9 +14,11 @@ Open `/fba` outside combat and select **Wheel theme** near the bottom of the pan
 | --- | --- |
 | Classic | The original bronze wheel with full-color game icons and the golden corn at Farm. Indicators and counts show incoming reports. |
 | Engraved Gold (default) | The bronze wheel with transparent gold symbols that change color as you interact. |
-| Ornate | Engraved symbols with a blue Alliance or red Horde outer ring, matching jewels and brass dividers. Each faction uses a single texture at every opacity. The split-color ring remains when faction data is unavailable. |
+| Ornate (Auto) | Engraved symbols with a blue Alliance or red Horde outer ring, matching jewels and brass dividers. Each faction uses a single texture at every opacity. The split-color ring remains when faction data is unavailable. |
+| Horde Ornate | Always use the red ring and jewels, regardless of your faction. |
+| Alliance Ornate | Always use the blue ring and jewels, regardless of your faction. |
 
-All themes share the same targets, gestures, and messages. Warsong Gulch keeps its text destinations and faction flags across themes. Ornate adds the decorated rim and dividers to that layout too.
+All themes share the same targets, gestures, and messages. In Warsong Gulch, your actual faction always determines FC and EFC, even when you choose the opposite color. Ornate adds the decorated rim and dividers to that layout too.
 
 ## Engraved Gold and Ornate icons
 
