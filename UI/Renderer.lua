@@ -143,7 +143,7 @@ function F.layout(key)
         place(flagIcons[a],sign*56,-78)
         flagIcons[a]:SetShown(wsg)
         place(words[a],wsg and sign*31 or x*97,wsg and -92 or y*97)
-        words[a]:SetFont(STANDARD_TEXT_FONT,wsg and 11 or 13,"OUTLINE")
+        words[a]:SetFont(STANDARD_TEXT_FONT,wsg and 12 or 13,"OUTLINE")
         words[a]:SetText(wsg and (F.flagName(a,F.faction)=="Enemy flag carrier" and "EFC" or F.faction and "FC" or "?") or F.actions[a])
 
         for i=1,MAX_DEST do
@@ -165,8 +165,8 @@ function F.layout(key)
             local side=i<=4
             limit=side and 30 or 36
             local full=fullNames[i]
-            fitLabel(full,b[2],12,side and 38 or 37,26)
-            place(full,side and (x>0 and 46 or -46) or 0,(y>0 and 1 or -1)*(side and 24 or 51))
+            fitLabel(full,b[2],13,side and 40 or 37,26)
+            place(full,side and (x>0 and 46 or -46) or 0,(y>0 and 1 or -1)*(side and 23.5 or 51))
         elseif pattern==4 and i~=5 then
             -- Give the lower captions room at the rim and clear Mid above.
             local upper=y>0
@@ -181,7 +181,7 @@ function F.layout(key)
             icons[i]:SetTexture(F.iconPath(theme,b))
             icons[i]:SetVertexColor(1,1,1,1)
         end
-        fitLabel(names[i],b[2],wsg and (i==5 and 12 or 10) or theme.labelSize,limit,wsg and 20)
+        fitLabel(names[i],b[2],wsg and (i==5 and 13 or 10) or theme.labelSize,limit,wsg and 20)
         names[i]:Show()
         badges[i]:Show()
         badges[i]:SetFont(STANDARD_TEXT_FONT,wsg and (i==5 and 12 or 13) or 15,wsg and "THICKOUTLINE" or "OUTLINE")

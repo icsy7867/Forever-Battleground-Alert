@@ -460,6 +460,7 @@ eq(F.db.wsgDuration,15,"WSG default duration")
 -- Verify the report rows fit in the actual wedge/center hit areas, with
 -- enough room for the count background and both carrier strings together.
 local function assertReportLayout()
+    eq(w.fonts[18].fontSize,13,"larger Mid label")
     eq(w.fonts[18].anchorX,0,"MID label horizontally centered")
     eq(w.fonts[18].anchorY,0,"MID label vertically centered")
     local function box(f,wid,hei)
@@ -500,7 +501,7 @@ local function assertReportLayout()
         if i~=5 then
             local full=w.fonts[9+4*F.maxDestinations+i-(i>5 and 1 or 0)]
             eq(full.text,name.text,"same route in both layouts")
-            check(full.fontSize>=11,"larger idle route")
+            check(full.fontSize>=12,"larger idle route")
             inside(box(full,full:GetStringWidth()+2,full:GetStringHeight()+2),i)
             local quiet=not back.show and not red.show and not blue.show
             eq(full.show,quiet,"full caption only when quiet")
