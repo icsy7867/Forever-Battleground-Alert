@@ -42,7 +42,7 @@ The TOC targets Forever interfaces 16001 and 16002. Check the current Forever cl
 - Invalid presses/releases and boundary dead zones must never announce. New down-strokes replace the prior secure held state. Handle canceled/off-widget releases and simultaneous mouse buttons.
 - AB objective order is clockwise from north (Stables, Gold Mine, Farm, Lumber Mill), then center (Blacksmith). DI uses clockwise diagonal quadrants from northeast, then center (Mid Flag). WSG has six equal wedges around a single Mid center, clockwise from north: Our Roof (6), Our Ramp (1), Enemy Ramp (2), Enemy Roof (7), Enemy Tunnel (3), Our Tunnel (4), plus Middle (5). The F.wsgSectorDest mapping is shared by model, secure hit testing and artwork. Keep visual and secure hit testing in sync. Use the same integer vectors, squared-radius thresholds, angular gap and destination ordering in both paths. Run geometry parity tests for any changes.
 - WSG destination labels, count backgrounds and carrier text use separate visual rows; keep Mid centered and use text-width-aware FC/EFC placement. Run the report bounds and simultaneous-report tests for both factions after visual changes.
-- Position lock defaults to enabled. Manual movement is out-of-combat only. Do not use StartMoving on the protected wheel.
+- Position lock defaults to disabled. Manual movement is out-of-combat only. Do not use StartMoving on the protected wheel.
 
 ## Chat and map detection
 

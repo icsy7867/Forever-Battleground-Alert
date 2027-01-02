@@ -207,9 +207,12 @@ local function marker(a,i)
 end
 
 -- Saved variable migration and bad values.
+eq(F.settings().locked,false,"fresh install starts unlocked")
+eq(F.settings({locked=true}).locked,true,"saved lock preserved")
+eq(F.settings({locked=false}).locked,false,"saved unlock preserved")
 local db=F.settings({scale=999, duration=-200, idle=0/0, locked="bad", soundSent=false})
 eq(db.scale,1.8,"scale clamp");eq(db.duration,15,"duration clamp")
-eq(db.idle,.7,"NaN migration");eq(db.locked,true,"bool migration");eq(db.soundSent,false,"preserve opt-out")
+eq(db.idle,.7,"NaN migration");eq(db.locked,false,"invalid lock uses default");eq(db.soundSent,false,"preserve opt-out")
 -- Simulate a user who copied the old SavedVariables file to the new filename.
 local oldSettings={scale=1,idle=.55,locked=true,soundSent=false}
 ForeverBattleAlertsDB=oldSettings
@@ -766,7 +769,9 @@ check(not panel.theme.enabled,"theme disabled in combat")
 panel.themeChoices.ornate.scripts.OnClick();eq(F.db.theme,"gold")
 combat=false;fire("PLAYER_REGEN_ENABLED")
 panel.themeChoices.ornate.scripts.OnClick()
+F.db.locked=true
 panel.defaults.scripts.OnClick()
+eq(F.db.locked,false,"restore defaults unlocks position")
 eq(F.db.theme,"gold","default theme restored")
 print=originalPrint
 print("PASS: "..(completed+wsgCombinations).." callout combinations ("..wsgCombinations.." WSG); "..grid.." geometry checks; "..checkCount.." assertions.")

@@ -209,7 +209,7 @@ panel.defaults=button(222,-539,204,"Restore defaults",function()
         F.test,F.output=nil,"LOCAL"
     end)
 end)
-label(18,-604,"Unlock position to move the wheel with right-drag.","GameFontHighlightSmall")
+label(18,-604,"Right-drag to move the unlocked wheel outside combat.","GameFontHighlightSmall")
 panel:SetScript("OnShow",sync)
 
 function F.init()

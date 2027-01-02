@@ -86,9 +86,9 @@ If you choose the wrong number or change your mind, drag outside the wheel or in
 Left-drag is for callouts; right-drag is for repositioning:
 
 1. Type `/fba` to open settings.
-2. Uncheck **Lock wheel position**.
+2. If **Lock wheel position** is checked, uncheck it. It starts off on fresh installs.
 3. Outside combat, hold the **right mouse button** on the wheel, move it to your preferred location and release.
-4. Enable **Lock wheel position** again if you want to prevent accidental repositioning.
+4. Enable **Lock wheel position** if you want to prevent accidental repositioning.
 
 The position is remembered. Manual movement and resizing are restricted during combat, but an already configured wheel is intended to remain available for callouts.
 
@@ -187,7 +187,7 @@ Settings are account-wide and persist between sessions.
 | AB / DI alert time | 45 seconds | 15–120 seconds. Incoming report lifetime in Arathi Basin and Darkspear Islands. |
 | WSG alert time | 15 seconds | 5–30 seconds. Incoming and flag-carrier report lifetime in Warsong Gulch. |
 | Fade older alerts | On | Gradually reduce report highlighting as alerts approach expiration. |
-| Lock wheel position | On | Prevent right-drag movement. Uncheck to reposition outside combat. |
+| Lock wheel position | Off | Prevent right-drag movement. Uncheck to reposition outside combat. |
 
 Opacity and scale sliders use five-percentage-point increments; duration sliders use five-second increments.
 

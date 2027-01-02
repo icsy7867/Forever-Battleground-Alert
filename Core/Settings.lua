@@ -3,7 +3,7 @@ local _, F = ...
 F.defaults = {
     theme="gold",
     scale=1, idle=.7, hover=1, drag=1, alertOpacity=1, duration=45, wsgDuration=15,
-    fade=true, locked=true, x=290, y=0,
+    fade=true, locked=false, x=290, y=0,
     soundSent=true, soundIncoming=false, soundClear=false,
     soundCancel=false, soundSilent=false,
 }
